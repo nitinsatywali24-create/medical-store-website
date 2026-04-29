@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nakshatra Medical Store - Ramnagar, Uttarakhand</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+        
+        /* Header */
+        header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 1rem 0; position: fixed; width: 100%; top: 0; z-index: 1000; }
+        nav { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+        .logo { font-size: 1.8rem; font-weight: bold; }
+        .contact { display: flex; gap: 1rem; align-items: center; }
+        .admin-btn { background: #ff6b6b; color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; }
+        
+        /* Hero */
+        .hero { background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23e3f2fd" width="1200" height="600"/><path fill="%231e3c72" d="M0 300Q300 200 600 300T1200 300V600H0z"/></svg>'); background-size: cover; color: white; text-align: center; padding: 120px 2rem 80px; }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; }
+        .location { background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 10px; display: inline-block; }
+        
+        /* Medicines Grid */
+        .medicines { max-width: 1200px; margin: 4rem auto; padding: 0 2rem; }
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; color: #1e3c72; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .medicine-card { background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .medicine-card:hover { transform: translateY(-5px); }
+        .medicine-name { font-size: 1.5rem; color: #1e3c72; margin-bottom: 1rem; }
+        .price { font-size: 1.8rem; color: #28a745; font-weight: bold; margin: 1rem 0; }
+        .availability { padding: 0.5rem 1rem; border-radius: 25px; font-weight: bold; text-transform: uppercase; font-size: 0.9rem; }
+        .available { background: #d4edda; color: #155724; }
+        .out-of-stock { background: #f8d7da; color: #721c24; }
+        .category { color: #6c757d; margin: 0.5rem 0; }
+        
+        /* Admin Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; }
+        .modal-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 15px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .close { float: right; font-size: 2rem; cursor: pointer; color: #aaa; }
+        form { display: flex; flex-direction: column; gap: 1rem; }
+        input, select, textarea { padding: 0.8rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        .btn { padding: 1rem; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: #1e3c72; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        
+        /* Footer */
+        footer { background: #1e3c72; color: white; text-align: center; padding: 2rem; margin-top: 4rem; }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo">
+                <i class="fas fa-pills"></i> Nakshatra Medical Store
+            </div>
+            <div class="contact">
+                <span><i class="fas fa-phone"></i> 9012969135</span>
+                <a href="#admin" class="admin-btn" onclick="openAdmin()">
+                    <i class="fas fa-cog"></i> Admin
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>Nakshatra Medical Store</h1>
+        <p>Your Trusted Healthcare Partner</p>
+        <div class="location">
+            <i class="fas fa-map-marker-alt"></i>
+            Ramnagar, Uttarakhand
+        </div>
+    </section>
+
+    <!-- Medicines -->
+    <section class="medicines">
+        <h2 class="section-title">Available Medicines</h2>
+        <div id="medicinesGrid" class="grid">
+            <!-- Medicines loaded dynamically -->
+        </div>
+    </section>
+
+    <!-- Admin Modal -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAdmin()">&times;</span>
+            <h2><i class="fas fa-user-shield"></i> Admin Panel</h2>
+            
+            <div id="loginForm">
+                <h3>Login</h3>
+                <form onsubmit="login(event)">
+                    <input type="password" id="adminPass" placeholder="Enter Password" required>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+            </div>
+
+            <div id="adminPanel" style="display: none;">
+                <h3>Manage Medicines</h3>
+                <form id="medicineForm" onsubmit="addMedicine(event)">
+                    <input type="text" id="name" placeholder="Medicine Name" required>
+                    <input type="number" id="price" placeholder="Price (₹)" step="0.01" required>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Pain Relief">Pain Relief</option>
+                        <option value="Antibiotics">Antibiotics</option>
+                        <option value="Vitamins">Vitamins</option>
+                        <option value="Cold & Flu">Cold & Flu</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <select id="availability" required>
+                        <option value="available">Available</option>
+                        <option value="out-of-stock">Out of Stock</option>
+                    </select>
+                    <textarea id="description" placeholder="Description (optional)"></textarea>
+                    <button type="submit" class="btn btn-success">Add Medicine</button>
+                </form>
+                
+                <h4 style="margin-top: 2rem;">Current Medicines</h4>
+                <div id="medicinesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 Nakshatra Medical Store | Ramnagar, Uttarakhand | <i class="fas fa-phone"></i> 9012969135</p>
+    </footer>
+
+    <script>
+        // Sample medicines (admin can add more)
+        let medicines = JSON.parse(localStorage.getItem('medicines')) || [
+            { id: 1, name: 'Paracetamol 500mg', price: 25, category: 'Pain Relief', availability: 'available', description: 'Fever & Pain Relief' },
+            { id: 2, name: 'Amoxicillin 500mg', price: 45, category: 'Antibiotics', availability: 'available', description: 'Bacterial infections' },
+            { id: 3, name: 'Vitamin C 500mg', price: 15, category: 'Vitamins', availability: 'out-of-stock', description: 'Immunity booster' }
+        ];
+
+        let isAdmin = false;
+
+        // Load medicines on page load
+        window.onload = function() {
+            displayMedicines();
+        };
+
+        function displayMedicines() {
+            const grid = document.getElementById('medicinesGrid');
+            grid.innerHTML = '';
+            
+            medicines.forEach(medicine => {
+                const card = document.createElement('div');
+                card.className = 'medicine-card';
+                card.innerHTML = `
+                    <div class="medicine-name">${medicine.name}</div>
+                    <div class="category"><i class="fas fa-tag"></i> ${medicine.category}</div>
+                    ${medicine.description ? `<p>${medicine.description}</p>` : ''}
+                    <div class="price">₹${medicine.price}</div>
+                    <div class="availability ${medicine.availability.replace('-', '')}">${medicine.availability === 'available' ? 'In Stock' : 'Out of Stock'}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Admin Functions
+        function openAdmin() {
+            document.getElementById('adminModal').style.display = 'block';
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminModal').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            isAdmin = false;
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const password = document.getElementById('adminPass').value;
+            if (password === 'admin123') {
+                isAdmin = true;
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                displayAdminMedicines();
+            } else {
+                alert('Wrong Password!');
+            }
+        }
+
+        function displayAdminMedicines() {
+            const list = document.getElementById('medicinesList');
+            list.innerHTML = '';
+            medicines.forEach((medicine, index) => {
+                const div = document.createElement('div');
+                div.style.cssText = 'padding: 1rem; border: 1px solid #ddd; margin: 0.5rem 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;';
+                div.innerHTML = `
+                    <span>${medicine.name} - ₹${medicine.price} (${medicine.availability})</span>
+                    <div>
+                        <button onclick="toggleStock(${medicine.id})" class="btn" style="padding: 0.3rem 0.8rem; margin-right: 0.5rem; background: ${medicine.availability === 'available' ? '#dc3545' : '#28a745'}; color: white;">
+                            ${medicine.availability === 'available' ? 'Out of Stock' : 'In Stock'}
+                        </button>
+                        <button onclick="deleteMedicine(${medicine.id})" class="btn btn-danger" style="padding: 0.3rem 0.8rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function addMedicine(event) {
+            event.preventDefault();
+            const newMedicine = {
+                id: Date.now(),
+                name: document.getElementById('name').value,
+                price: parseFloat(document.getElementById('price').value),
+                category: document.getElementById('category').value,
+                availability: document.getElementById('availability').value,
+                description: document.getElementById('description').value
+            };
+            medicines.push(newMedicine);
+            localStorage.setItem('medicines', JSON.stringify(medicines));
+            displayMedicines();
+            displayAdminMedicines();
+            document.getElementById('medicineForm').reset();
+            alert('Medicine added successfully!');
+        }
+
+        function toggleStock(id) {
+            const medicine = medicines.find(m => m.id === id);
+            if (medicine) {
+                medicine.availability = medicine.availability === 'available' ? 'out-of-stock' : 'available';
+                localStorage.setItem('medicines', JSON.stringify(medicines));
+                displayMedicines();
+                displayAdminMedicines();
+            }
+        }
+
+        function deleteMedicine(id) {
+            if (confirm('Delete this medicine?')) {
+                medicines = medicines.filter(m => m.id !== id);
+                localStorage.setItem('medicines', JSON.stringify(medicines));
+                displayMedicines();
+                displayAdminMedicines();
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('adminModal');
+            if (event.target === modal) closeAdmin();
+        }
+    </script>
+</body>
+</html>
